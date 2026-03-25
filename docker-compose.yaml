@@ -1,0 +1,29 @@
+services:
+
+  # -----------------------------------------------------------
+  # Бэкенд - FastAPI на Python
+  # Доступен на http://localhost:8000
+  # -----------------------------------------------------------
+  backend:
+    build: ./backend
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./backend:/app   # hot-reload: изменения в main.py применяются сразу
+    restart: unless-stopped
+
+  # -----------------------------------------------------------
+  # Фронтенд - React + Vite
+  # Доступен на http://localhost:5173
+  # Запросы /api/* проксируются на backend:8000
+  # -----------------------------------------------------------
+  frontend:
+    build: ./frontend
+    ports:
+      - "5173:5173"
+    volumes:
+      - ./frontend/src:/app/src    # hot-reload: изменения в src/ применяются сразу
+      - ./frontend/index.html:/app/index.html
+    depends_on:
+      - backend
+    restart: unless-stopped
